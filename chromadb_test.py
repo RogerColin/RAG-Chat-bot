@@ -13,4 +13,11 @@ collection.add(
     ids=["1", "2", "3"]
 )
 
-print("Documents Added!")
+question = "What is Data Science"
+
+results = collection.query(
+    query_texts = [question],
+    n_results = 2
+)
+
+print(results)
