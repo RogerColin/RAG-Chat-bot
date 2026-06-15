@@ -1,4 +1,5 @@
 from pypdf import PdfReader
+import chromadb
 
 reader = PdfReader("Data/FDS 1.pdf")
 
@@ -19,3 +20,34 @@ for i in range(0,len(all_text),step):
     chunks.append(chunk)
 
 print("Total chunks:",len(chunks))
+
+
+import chromadb
+
+client = chromadb.Client()
+
+collection = client.create_collection("pdf_collection")
+
+
+ids = []
+
+for i in range(len(chunks)):
+    ids.append(str(i))
+
+collection.add(
+    documents = chunks,
+    ids = ids
+)
+
+question = "What is facets of data ?"
+
+result = collection.query(
+    query_texts = [question],
+    n_results = 3
+)
+
+print("\nRetrieved Chunks:\n")
+
+for doc in result["documents"][0]:
+    print("--------------------------------")
+    print(doc)
