@@ -44,7 +44,7 @@ print("Total chunks:", len(chunks))
 # Create ChromaDB Collection
 # =========================
 
-client = chromadb.Client()
+client = chromadb.PersistentClient(path = "database")
 
 collection = client.create_collection("pdf_collection")
 
