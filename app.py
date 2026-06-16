@@ -46,8 +46,6 @@ result = collection.query(
     n_results = 3
 )
 
-print("\nRetrieved Chunks:\n")
+context = "\n".join(result["documents"][0])
 
-for doc in result["documents"][0]:
-    print("--------------------------------")
-    print(doc)
+print(context)
