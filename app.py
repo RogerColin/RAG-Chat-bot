@@ -39,7 +39,7 @@ collection.add(
     ids = ids
 )
 
-question = "What is facets of data ?"
+question = input("Ask a question: ")
 
 result = collection.query(
     query_texts = [question],
@@ -48,4 +48,23 @@ result = collection.query(
 
 context = "\n".join(result["documents"][0])
 
-print(context)
+prompt = f"""
+Answer the question using only the provided context.
+
+Context:
+{context}
+
+Question:
+{question}
+"""
+
+import google.generativeai as genai
+
+genai.configure(api_key="Your-Key")
+
+model = genai.GenerativeModel("gemini-2.5-flash")
+
+response = model.generate_content(prompt)
+
+print("\nAnswer:\n")
+print(response.text)
