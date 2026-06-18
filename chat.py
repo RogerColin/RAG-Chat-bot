@@ -36,9 +36,6 @@ def ask_question(question):
     # Combine retrieved chunks into one string
     context = "\n".join(result["documents"][0])
 
-    print("\nRetrieved Chunks:\n")
-    print(result["documents"][0])
-
     # Build prompt for Gemini
     prompt = f"""
 Answer the question using only the provided context.
@@ -68,9 +65,11 @@ Question:
 # Main Program
 # =========================
 
-question = input("Ask a question: ")
+if __name__ == "__main__":
 
-answer = ask_question(question)
+    question = input("Ask a question: ")
 
-print("\nAnswer:\n")
-print(answer)
+    answer = ask_question(question)
+
+    print("\nAnswer:\n")
+    print(answer)
