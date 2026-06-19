@@ -33,6 +33,9 @@ def ask_question(question):
         n_results=3
     )
 
+    print("\nRetrieved Chunks:\n")
+    print(result["documents"][0])
+
     # Combine retrieved chunks into one string
     context = "\n".join(result["documents"][0])
 

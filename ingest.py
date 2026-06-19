@@ -1,59 +1,78 @@
 from pypdf import PdfReader
 import chromadb
+import uuid
+
 
 # =========================
-# Read PDF
+# Ingestion Function
 # =========================
 
-reader = PdfReader("Data/FDS 1.pdf")
+def ingest_pdf(pdf_path):
 
-all_text = ""
+    # Read PDF
 
-for page in reader.pages:
-    text = page.extract_text()
-    all_text += text
+    reader = PdfReader(pdf_path)
+
+    all_text = ""
+
+    for page in reader.pages:
+        text = page.extract_text()
+
+        if text:
+            all_text += text
+
+    # Create Chunks
+
+    chunk_size = 1000
+    overlap = 200
+    step = chunk_size - overlap
+
+    chunks = []
+
+    for i in range(0, len(all_text), step):
+        chunk = all_text[i:i + chunk_size]
+        chunks.append(chunk)
+
+    print("Total chunks:", len(chunks))
+
+    # Connect to ChromaDB
+
+    client = chromadb.PersistentClient(
+        path="database"
+    )
+
+    collection = client.get_or_create_collection(
+        "pdf_collection"
+    )
+
+    # Create Unique IDs
+
+    ids = []
+
+    for _ in chunks:
+        ids.append(str(uuid.uuid4()))
+
+    # Store Chunks
+
+    print("Document count before:", collection.count())
+
+    print("Sample IDs:", ids[:5])
+
+    collection.add(
+        documents=chunks,
+        ids=ids
+    )
+
+    print("Document count after:", collection.count())
+
+    print("Documents are added!")
+    print("Document count:", collection.count())
+
 
 # =========================
-# Create Chunks
+# Main Program
 # =========================
 
-chunk_size = 1000
-overlap = 200
-step = chunk_size - overlap
+if __name__ == "__main__":
 
-chunks = []
-
-for i in range(0, len(all_text), step):
-    chunk = all_text[i:i + chunk_size]
-    chunks.append(chunk)
-
-print("Total chunks:", len(chunks))
-
-# =========================
-# Create ChromaDB Collection
-# =========================
-
-client = chromadb.PersistentClient(path = "database")
-
-collection = client.get_or_create_collection("pdf_collection")
-
-# =========================
-# Create IDs
-# =========================
-
-ids = []
-
-for i in range(len(chunks)):
-    ids.append(str(i))
-
-# =========================
-# Store Chunks
-# =========================
-
-collection.add(
-    documents=chunks,
-    ids=ids
-)
-
-print("Documents are added!")
-print("Document count:", collection.count())
+    ingest_pdf("Data/FDS 1.pdf")
