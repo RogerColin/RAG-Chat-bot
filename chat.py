@@ -11,21 +11,21 @@ load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY")
 
-# =========================
-# Connect to ChromaDB
-# =========================
-
-client = chromadb.PersistentClient(path="database")
-
-collection = client.get_or_create_collection(
-    name="pdf_collection"
-)
 
 # =========================
 # Chat Function
 # =========================
 
 def ask_question(question):
+
+    # Connect to ChromaDB
+    client = chromadb.PersistentClient(
+        path="database"
+    )
+
+    collection = client.get_or_create_collection(
+        name="pdf_collection"
+    )
 
     # Retrieve most relevant chunks
     result = collection.query(
@@ -37,7 +37,9 @@ def ask_question(question):
     print(result["documents"][0])
 
     # Combine retrieved chunks into one string
-    context = "\n".join(result["documents"][0])
+    context = "\n".join(
+        result["documents"][0]
+    )
 
     # Build prompt for Gemini
     prompt = f"""
@@ -51,14 +53,18 @@ Question:
 """
 
     # Configure Gemini
-    genai.configure(api_key=api_key)
+    genai.configure(
+        api_key=api_key
+    )
 
     model = genai.GenerativeModel(
         "gemini-2.5-flash"
     )
 
     # Generate answer
-    response = model.generate_content(prompt)
+    response = model.generate_content(
+        prompt
+    )
 
     # Return only the answer text
     return response.text
@@ -70,9 +76,13 @@ Question:
 
 if __name__ == "__main__":
 
-    question = input("Ask a question: ")
+    question = input(
+        "Ask a question: "
+    )
 
-    answer = ask_question(question)
+    answer = ask_question(
+        question
+    )
 
     print("\nAnswer:\n")
     print(answer)

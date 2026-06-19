@@ -41,6 +41,16 @@ def ingest_pdf(pdf_path):
         path="database"
     )
 
+    # Delete old collection
+    # This makes the chatbot work with only one PDF at a time
+
+    try:
+        client.delete_collection("pdf_collection")
+    except:
+        pass
+
+    # Create fresh collection
+
     collection = client.get_or_create_collection(
         "pdf_collection"
     )
