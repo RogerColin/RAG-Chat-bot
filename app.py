@@ -23,6 +23,9 @@ if "messages" not in st.session_state:
 if "current_pdf" not in st.session_state:
     st.session_state.current_pdf = None
 
+if "pdf_processed" not in st.session_state:
+    st.session_state.pdf_processed = False
+
 # =========================
 # Professional Dark Theme CSS
 # =========================
@@ -283,6 +286,7 @@ with st.sidebar:
                 ingest_pdf(file_path)
 
             st.session_state.current_pdf = uploaded_file.name
+            st.session_state.pdf_processed = True
             st.success("✅ Document indexed and ready.")
             st.rerun()
 
@@ -326,20 +330,67 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-prompt = st.chat_input("Ask a question about your document...")
+# =========================
+# Chat Input
+# =========================
+
+prompt = st.chat_input(
+    "Ask a question about your document...",
+    disabled=(st.session_state.current_pdf is None)
+)
 
 if prompt:
-    st.session_state.messages.append({"role": "user", "content": prompt})
+
+    st.session_state.messages.append(
+        {
+            "role": "user",
+            "content": prompt
+        }
+    )
+
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    with st.chat_message("assistant"):
-        with st.spinner("🧠 RAG Engine is thinking..."):
-            answer = ask_question(prompt)
-        st.markdown(answer)
+    if st.session_state.current_pdf is None:
 
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+        answer = (
+            "⚠️ Please upload and process a PDF first."
+        )
 
+        with st.chat_message("assistant"):
+            st.markdown(answer)
+
+    else:
+
+        with st.chat_message("assistant"):
+
+            with st.spinner(
+                "🧠 RAG Engine is thinking..."
+            ):
+
+                try:
+
+                    answer = ask_question(
+                        prompt
+                    )
+
+                except Exception as e:
+
+                    print(e)
+
+                    answer = (
+                        "⚠️ AI service is temporarily unavailable. "
+                        "Please try again later."
+                    )
+
+            st.markdown(answer)
+
+    st.session_state.messages.append(
+        {
+            "role": "assistant",
+            "content": answer
+        }
+    )
 # Footer – Roger • 2026
 st.markdown("""
 <div class="footer">
