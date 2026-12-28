@@ -1,4 +1,4 @@
-from pypdf import PdfReader
+import pymupdf  # PyMuPDF for fast PDF text extraction (avoids pypdf bottlenecks on complex encodings)
 import chromadb
 import uuid
 
@@ -8,18 +8,17 @@ import uuid
 # =========================
 
 def ingest_pdf(pdf_path):
+    """Extract text from a PDF, split into overlapping chunks, and store in ChromaDB."""
 
-    # Read PDF
-
-    reader = PdfReader(pdf_path)
-
+    # Read PDF pages using PyMuPDF and concatenate extracted text
     all_text = ""
 
-    for page in reader.pages:
-        text = page.extract_text()
+    with pymupdf.open(pdf_path) as doc:
+        for page in doc:
+            text = page.get_text()
 
-        if text:
-            all_text += text
+            if text:
+                all_text += text
 
     # Create Chunks
 
