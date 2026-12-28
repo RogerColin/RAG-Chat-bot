@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Engine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="workspace">
+
+        <!-- ========================= -->
+        <!-- Left Sidebar: Document & Upload -->
+        <!-- ========================= -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1>RAG Engine</h1>
+                    <p>Document Q&amp;A Workspace</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-label">Active Document</div>
+                <div class="doc-status-box">
+                    <div class="status-row">
+                        <span class="status-dot {{ 'active' if current_document else 'idle' }}"></span>
+                        <span class="status-text">{{ 'Indexed & Ready' if current_document else 'Awaiting Document' }}</span>
+                    </div>
+                    <div class="doc-name" title="{{ current_document if current_document else 'No document uploaded' }}">
+                        {% if current_document %}
+                            {{ current_document }}
+                        {% else %}
+                            No document uploaded
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-label">Upload PDF</div>
+                <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+                    <label class="file-picker" for="pdfInput">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span id="fileNameLabel">Choose a PDF file</span>
+                        <input id="pdfInput" type="file" name="pdf" accept=".pdf" required>
+                    </label>
+                    <button type="submit" class="btn-primary">Upload &amp; Index</button>
+                </form>
+            </div>
+
+            <footer class="sidebar-footer">
+                Roger &bull; 2026
+            </footer>
+        </aside>
+
+        <!-- ========================= -->
+        <!-- Main Panel: Conversation -->
+        <!-- ========================= -->
+        <main class="main-panel">
+            <header class="chat-header">
+                <h2>Conversation</h2>
+                {% if current_document %}
+                    <span class="doc-badge">{{ current_document }}</span>
+                {% endif %}
+            </header>
+
+            <div class="chat-container" id="chatContainer">
+                {% if messages %}
+                    {% for message in messages %}
+                        {% if message.role == "user" %}
+                            <div class="message user">
+                                <div class="message-meta">You</div>
+                                <div class="bubble">{{ message.content }}</div>
+                            </div>
+                        {% else %}
+                            <div class="message bot">
+                                <div class="message-meta">Assistant</div>
+                                <div class="bubble">{{ message.content }}</div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-chat">
+                        <div class="empty-icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <p class="empty-title">No messages yet</p>
+                        <p class="empty-subtitle">Upload a PDF in the sidebar and ask a question below.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="chat-composer">
+                <form action="/ask" method="POST" id="chatForm">
+                    <div class="chat-input-row">
+                        <input
+                            type="text"
+                            name="question"
+                            placeholder="Ask a question about the active document..."
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="submit" id="sendButton" class="btn-send">Send</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- Loading Overlay -->
+    <!-- ========================= -->
+    <div class="spinner-overlay" id="spinnerOverlay">
+        <div class="spinner-box">
+            <div class="loader"></div>
+            <p id="spinnerMessage">Processing request...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
